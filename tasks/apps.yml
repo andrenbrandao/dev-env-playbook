@@ -92,11 +92,6 @@
     - ubuntu
     - solaar
   block:
-    - name: Add Solaar repository
-      ansible.builtin.apt_repository:
-        repo: ppa:solaar-unifying/stable
-        state: present
-
     - name: Install Solaar
       ansible.builtin.apt:
         name: solaar
