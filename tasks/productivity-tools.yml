@@ -7,7 +7,7 @@
     - name: Install productivity packages
       become: true
       ansible.builtin.package:
-        name: ["vim", "tldr", "ripgrep", "fasd"]
+        name: ["vim", "tealdeer", "ripgrep", "fasd"]
 
     - name: Install Fzf
       become: false
