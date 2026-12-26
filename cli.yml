@@ -30,6 +30,8 @@
         name: vault
       tags:
         - dotfiles
+        - apps
+        - gickup
       when: dotfiles_mode == 'private'
   tasks:
     - ansible.builtin.import_tasks: tasks/core.yml

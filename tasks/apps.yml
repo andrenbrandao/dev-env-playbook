@@ -221,3 +221,44 @@
         state: started
         scope: user
       when: ansible_service_mgr == 'systemd' and ansible_facts.virtualization_type != 'docker'
+
+- name: Install and Configure Gickup
+  tags:
+    - install
+    - apps
+    - ubuntu
+    - gickup
+  block:
+    - name: Download and extract Gickup
+      become: true
+      ansible.builtin.unarchive:
+        src: "https://github.com/cooperspencer/gickup/releases/download/v0.10.48/gickup_0.10.48_linux_amd64.tar.gz"
+        dest: /usr/local/bin
+        remote_src: true
+        include:
+          - gickup
+        mode: "0755"
+
+    - name: Ensure Gickup data directory exists
+      become: false
+      ansible.builtin.file:
+        path: "{{ lookup('env', 'HOME') }}/.local/share/gickup"
+        state: directory
+        mode: "0700"
+
+    - name: Create Gickup token file from Ansible Vault
+      become: false
+      ansible.builtin.copy:
+        content: "{{ vault.GICKUP_GITHUB_PAT }}\n"
+        dest: "{{ lookup('env', 'HOME') }}/.local/share/gickup/token.txt"
+        mode: "0600"
+      when: vault is defined and vault.GICKUP_GITHUB_PAT is defined
+      no_log: true
+
+    - name: Enable Gickup Backup in systemd
+      ansible.builtin.systemd_service:
+        name: gickup-backup.timer
+        enabled: true
+        state: started
+        scope: user
+      when: ansible_service_mgr == 'systemd' and ansible_facts.virtualization_type != 'docker'
