@@ -21,14 +21,20 @@
       become: false
       ansible.builtin.shell: pipx install organize-tool
 
+    # The .path unit watches ~/Downloads and triggers organize.service.
+    # It only exists when the private dotfiles are stowed.
     - name: Enable organize in systemd
       become: false
       ansible.builtin.systemd_service:
-        name: organize
+        name: organize.path
         enabled: true
-        state: restarted
+        state: started
+        daemon_reload: true
         scope: user
-      when: ansible_service_mgr == 'systemd' and ansible_facts.virtualization_type != 'docker'
+      when:
+        - ansible_service_mgr == 'systemd'
+        - ansible_facts.virtualization_type != 'docker'
+        - (dotfiles_mode | default('private')) == 'private'
 
 - name: Install GUI-dependent packages
   tags:
