@@ -84,9 +84,13 @@
         - nodejs
       block:
         - name: asdf plugin-add nodejs
-          ansible.builtin.command: "asdf plugin add nodejs https://github.com/asdf-vm/asdf-nodejs.git"
+          ansible.builtin.command: "asdf plugin add nodejs"
+          args:
+            creates: "{{ lookup('env', 'HOME') }}/.asdf/plugins/nodejs"
         - name: asdf install nodejs {{ nodejs_version }}
           ansible.builtin.command: "asdf install nodejs {{ nodejs_version }}"
+          args:
+            creates: "{{ lookup('env', 'HOME') }}/.asdf/installs/nodejs/{{ nodejs_version }}"
         - name: asdf set --home nodejs {{ nodejs_version }}
           ansible.builtin.command: "asdf set --home nodejs {{ nodejs_version }}"
 
@@ -96,9 +100,13 @@
         - go
       block:
         - name: asdf plugin-add golang
-          ansible.builtin.command: "asdf plugin add golang https://github.com/asdf-community/asdf-golang.git"
+          ansible.builtin.command: "asdf plugin add golang"
+          args:
+            creates: "{{ lookup('env', 'HOME') }}/.asdf/plugins/golang"
         - name: asdf install golang {{ golang_version }}
           ansible.builtin.command: "asdf install golang {{ golang_version }}"
+          args:
+            creates: "{{ lookup('env', 'HOME') }}/.asdf/installs/golang/{{ golang_version }}"
         - name: asdf set --home golang {{ golang_version }}
           ansible.builtin.command: "asdf set --home golang {{ golang_version }}"
 
@@ -108,9 +116,13 @@
         - python
       block:
         - name: asdf plugin-add python
-          ansible.builtin.command: "asdf plugin add python https://github.com/asdf-community/asdf-python.git"
+          ansible.builtin.command: "asdf plugin add python"
+          args:
+            creates: "{{ lookup('env', 'HOME') }}/.asdf/plugins/python"
         - name: asdf install python {{ python_version }}
           ansible.builtin.command: "asdf install python {{ python_version }}"
+          args:
+            creates: "{{ lookup('env', 'HOME') }}/.asdf/installs/python/{{ python_version }}"
         - name: asdf set --home python {{ python_version }}
           ansible.builtin.command: "asdf set --home python {{ python_version }}"
 
@@ -120,10 +132,14 @@
         - hugo
       block:
         - name: asdf plugin-add hugo
-          ansible.builtin.command: "asdf plugin add hugo https://github.com/NeoHsu/asdf-hugo.git"
+          ansible.builtin.command: "asdf plugin add hugo"
+          args:
+            creates: "{{ lookup('env', 'HOME') }}/.asdf/plugins/hugo"
         - name: asdf install hugo {{ hugo_version }}
           ansible.builtin.command: "asdf install hugo {{ hugo_version }}"
-        - name: asdf set --home hugo
+          args:
+            creates: "{{ lookup('env', 'HOME') }}/.asdf/installs/hugo/{{ hugo_version }}"
+        - name: asdf set --home hugo {{ hugo_version }}
           ansible.builtin.command: "asdf set --home hugo {{ hugo_version }}"
 
 - name: Install Rust and Cargo
