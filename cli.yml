@@ -4,10 +4,10 @@
   vars:
     the_user: "{{ ansible_user_id }}"
     asdf_version: "0.18.0"
-    nodejs_version: "20.12.2"
-    golang_version: "1.22.2"
-    python_version: "3.12.5"
-    hugo_version: "0.111.3"
+    nodejs_version: "26.15.1"
+    golang_version: "1.27.5"
+    python_version: "3.15.3"
+    hugo_version: "0.173.1"
     dotfiles_mode: "private"
   pre_tasks:
     - name: Update apt cache for Debian
