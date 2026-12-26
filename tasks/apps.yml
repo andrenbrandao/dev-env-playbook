@@ -42,9 +42,23 @@
       ansible.builtin.apt:
         name: xclip
 
+    - name: Ensure local fonts directory exists
+      become: false
+      ansible.builtin.file:
+        path: "{{ lookup('env', 'HOME') }}/.local/share/fonts"
+        state: directory
+        mode: "0755"
+
     - name: Install Hack Nerd font
       become: false
-      ansible.builtin.shell: "mkdir -p {{ lookup('env', 'HOME') }}/.local/share/fonts && cd {{ lookup('env', 'HOME') }}/.local/share/fonts && curl -fLO https://github.com/ryanoasis/nerd-fonts/raw/HEAD/patched-fonts/Hack/Regular/HackNerdFont-Regular.ttf"
+      ansible.builtin.unarchive:
+        src: https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Hack.tar.xz
+        dest: "{{ lookup('env', 'HOME') }}/.local/share/fonts"
+        remote_src: true
+        include:
+          - "*.ttf"
+        extra_opts:
+          - "--wildcards"
 
     - name: Install dconf-cli
       become: true
