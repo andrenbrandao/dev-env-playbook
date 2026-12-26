@@ -1,9 +1,33 @@
 #!/bin/bash
 
+# Determine script directory
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+
 # --- Argument Parsing ---
 DEV_FLAG=""
-if [ "$1" = "--dev" ]; then
+if [ -n "$DEV_MODE" ] && [ "$DEV_MODE" = true ]; then
   DEV_FLAG="--dev"
+elif [ -f "$SCRIPT_DIR/install.sh" ]; then
+  DEV_FLAG="--dev"
+fi
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --dev)
+      DEV_FLAG="--dev"
+      shift
+      ;;
+    --prod)
+      DEV_FLAG=""
+      shift
+      ;;
+    *)
+      shift
+      ;;
+  esac
+done
+
+if [ "$DEV_FLAG" = "--dev" ]; then
   echo "Running in Development Mode"
 fi
 
@@ -73,7 +97,7 @@ fi
 
 ubuntu_installer() {
   if [ "$DEV_FLAG" == "--dev" ]; then
-    ./install.sh "$@"
+    "$SCRIPT_DIR/install.sh" "$@"
   else
     bash -c "$(curl -fsSL https://raw.githubusercontent.com/andrenbrandao/dev-env-playbook/main/install.sh)" _ "$@"
   fi
@@ -81,7 +105,7 @@ ubuntu_installer() {
 
 arch_installer() {
   if [ "$DEV_FLAG" == "--dev" ]; then
-    ./install.sh "$@"
+    "$SCRIPT_DIR/install.sh" "$@"
   else
     bash -c "$(curl -fsSL https://raw.githubusercontent.com/andrenbrandao/dev-env-playbook/main/install.sh)" _ "$@"
   fi

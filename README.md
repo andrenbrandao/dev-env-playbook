@@ -40,7 +40,8 @@ The script accepts the following flags:
 
 - `--tags "tag1,tag2"`: A comma-separated list of Ansible tags to install (e.g., `"dotfiles,zsh,tmux"`).
 - `--dotfiles-mode "public|private"`: Choose between the public or private dotfiles. Defaults to `private`.
-- `--dev`: Run in development mode, using the local files instead of cloning the repository.
+- `--dev`: Force development mode, using local files instead of cloning the repository (auto-detected by default when run from inside the repository).
+- `--prod`: Force production mode, cloning from GitHub into `/tmp/dev-env-playbook`.
 
 **Example:**
 

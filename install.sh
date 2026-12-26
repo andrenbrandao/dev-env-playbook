@@ -1,8 +1,19 @@
 #!/bin/bash
 
-# --- Argument Parsing ---
+# Determine script directory
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+
+# Auto-detect default mode: if running from inside the repository checkout, default to dev mode
+if [ -n "$DEV_MODE" ]; then
+  # Respect pre-set environment variable
+  :
+elif [ -f "$SCRIPT_DIR/cli.yml" ]; then
+  DEV_MODE=true
+else
+  DEV_MODE=false
+fi
+
 TAGS=""
-DEV_MODE=false
 DOTFILES_MODE="private"
 
 # Parse command-line arguments
@@ -15,6 +26,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --dev)
       DEV_MODE=true
+      shift
+      ;;
+    --prod)
+      DEV_MODE=false
       shift
       ;;
     --dotfiles-mode)
@@ -83,6 +98,7 @@ fi
 # --- Environment Execution ---
 if [ "$DEV_MODE" = true ]; then
   echo "Running in local development mode."
+  cd "$SCRIPT_DIR" || exit 1
   run_playbook
 else
   echo "Running in production mode (cloning repo)."
