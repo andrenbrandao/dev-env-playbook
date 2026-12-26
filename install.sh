@@ -1,13 +1,16 @@
 #!/bin/bash
 
-# Determine script directory
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+# Determine script directory (only when executed from a file, not via curl | bash -c)
+SCRIPT_DIR=""
+if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+fi
 
 # Auto-detect default mode: if running from inside the repository checkout, default to dev mode
 if [ -n "$DEV_MODE" ]; then
   # Respect pre-set environment variable
   :
-elif [ -f "$SCRIPT_DIR/cli.yml" ]; then
+elif [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/cli.yml" ] && [ -f "$SCRIPT_DIR/ubuntu.yml" ]; then
   DEV_MODE=true
 else
   DEV_MODE=false

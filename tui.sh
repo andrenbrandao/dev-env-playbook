@@ -1,13 +1,16 @@
 #!/bin/bash
 
-# Determine script directory
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+# Determine script directory (only when executed from a file, not via curl | bash -c)
+SCRIPT_DIR=""
+if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+fi
 
 # --- Argument Parsing ---
 DEV_FLAG=""
 if [ -n "$DEV_MODE" ] && [ "$DEV_MODE" = true ]; then
   DEV_FLAG="--dev"
-elif [ -f "$SCRIPT_DIR/install.sh" ]; then
+elif [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/install.sh" ] && [ -f "$SCRIPT_DIR/cli.yml" ]; then
   DEV_FLAG="--dev"
 fi
 
