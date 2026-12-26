@@ -1,4 +1,4 @@
-FROM ubuntu:plucky AS base
+FROM ubuntu:26.04 AS base
 ARG TAGS
 WORKDIR /usr/local/bin
 ARG DEBIAN_FRONTEND=noninteractive

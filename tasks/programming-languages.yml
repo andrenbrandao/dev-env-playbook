@@ -120,7 +120,7 @@
         - hugo
       block:
         - name: asdf plugin-add hugo
-          ansible.builtin.command: "asdf plugin add hugo https://github.com/nklmilojevic/asdf-hugo.git"
+          ansible.builtin.command: "asdf plugin add hugo https://github.com/NeoHsu/asdf-hugo.git"
         - name: asdf install hugo {{ hugo_version }}
           ansible.builtin.command: "asdf install hugo {{ hugo_version }}"
         - name: asdf set --home hugo

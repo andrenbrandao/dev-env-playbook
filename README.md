@@ -77,7 +77,7 @@ Then, create a Personal Acess Token with Contents read-only permissions and add 
 Execute the following to run it locally:
 
 ```bash
-gh act push -P ubuntu-24.04=ghcr.io/catthehacker/ubuntu:act-24.04
+gh act push -P ubuntu-26.04=ghcr.io/catthehacker/ubuntu:act-26.04
 ```
 
 ## How to experiment with Docker and Ansible
