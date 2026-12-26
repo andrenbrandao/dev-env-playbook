@@ -19,13 +19,23 @@
         dest: "{{ lookup('env', 'HOME') }}/dotfiles"
         update: yes
 
-    - name: Clone private dotfiles
+    - name: Check if private dotfiles repo already exists
       become: false
       when: dotfiles_mode == 'private'
+      ansible.builtin.stat:
+        path: "{{ lookup('env', 'HOME') }}/dotfiles-private/.git"
+      register: dotfiles_private_git
+
+    - name: Clone private dotfiles
+      become: false
+      when: dotfiles_mode == 'private' and not dotfiles_private_git.stat.exists
+      environment:
+        GIT_CONFIG_COUNT: "1"
+        GIT_CONFIG_KEY_0: "http.https://github.com/.extraheader"
+        GIT_CONFIG_VALUE_0: "AUTHORIZATION: basic {{ ('x-access-token:' ~ vault.DOTFILES_PRIVATE_PAT) | b64encode }}"
       ansible.builtin.git:
-        repo: "https://{{ vault.DOTFILES_PRIVATE_PAT }}@github.com/andrenbrandao/dotfiles-private.git"
+        repo: "https://github.com/andrenbrandao/dotfiles-private.git"
         dest: "{{ lookup('env', 'HOME') }}/dotfiles-private"
-        update: yes
       no_log: true
 
     - name: Remove .zshrc if it exists
