@@ -1,23 +1,36 @@
-- name: Build and Install Neovim from source
+- name: Install Neovim from GitHub release
   tags:
     - install
     - neovim
   when: ansible_os_family == "Debian"
+  vars:
+    nvim_version: "v0.13.0"
+    nvim_arch: "{{ 'arm64' if ansible_architecture == 'aarch64' else 'x86_64' }}"
+    nvim_archive: "nvim-linux-{{ nvim_arch }}"
   block:
-    - name: Clone Neovim
-      ansible.builtin.git:
-        repo: "https://github.com/neovim/neovim.git"
-        dest: "/tmp/neovim"
-        version: v0.10.2
+    - name: Download Neovim archive
+      ansible.builtin.get_url:
+        url: "https://github.com/neovim/neovim/releases/download/{{ nvim_version }}/{{ nvim_archive }}.tar.gz"
+        dest: "/tmp/{{ nvim_archive }}.tar.gz"
+        mode: "0644"
+        timeout: 60
 
-    - name: Build neovim
-      ansible.builtin.shell: "cd /tmp/neovim && make CMAKE_BUILD_TYPE=RelWithDebInfo"
-
-    - name: Install neovim
+    - name: Extract Neovim
       become: true
-      ansible.builtin.shell: "cd /tmp/neovim && make install"
+      ansible.builtin.unarchive:
+        src: "/tmp/{{ nvim_archive }}.tar.gz"
+        dest: "/opt"
+        remote_src: true
 
-- name: Build and Install Neovim in Arch
+    - name: Create symlink for Neovim binary
+      become: true
+      ansible.builtin.file:
+        src: "/opt/{{ nvim_archive }}/bin/nvim"
+        dest: "/usr/local/bin/nvim"
+        state: link
+        force: true
+
+- name: Install Neovim in Arch
   tags:
     - install
     - neovim
